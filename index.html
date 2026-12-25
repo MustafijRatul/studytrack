@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>StudyTrack • Powered by CodeStitcher</title>
+  <meta name="description" content="StudyTrack — Minimalist study hours & Pomodoro focus tracker. Powered by CodeStitcher." />
+  <meta name="theme-color" content="#FFFFFF" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon-512.png" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    try {
+      if (localStorage.getItem('studytrack_theme') === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    } catch (e) {}
+  </script>
+  <style>
+    /* ============================================================
+       STUDYTRACK — 1:1 STRANGERLINK / CODESTITCHER DESIGN SYSTEM
+       Minimalist Light (#FFFFFF) & True AMOLED Dark (#000000)
+       ============================================================ */
+    :root {
+      --bg: #ffffff;
+      --surface: #fafafa;
+      --surface-muted: #f3f4f6;
+      --ink: #000000;
+      --text: #111111;
+      --text-muted: #6b7280;
+      --text-subtle: #9ca3af;
+      --border: rgba(0, 0, 0, 0.08);
+      --border-strong: rgba(0, 0, 0, 0.16);
+      --black: #000000;
+      --on-primary: #ffffff;
+      --header-bg: rgba(255, 255, 255, 0.9);
+      --green: #16a34a;
+      --red: #dc2626;
+      --radius-lg: 24px;
+      --radius-md: 14px;
+      --radius-pill: 9999px;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Google Sans", "Helvetica Neue", sans-serif;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #000000;
+      --surface: #0a0a0a;
+      --surface-muted: #161616;
+      --ink: #ffffff;
+      --text: #f5f5f5;
+      --text-muted: #a1a1aa;
+      --text-subtle: #71717a;
+      --border: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(255, 255, 255, 0.22);
+      --black: #ffffff;
+      --on-primary: #000000;
+      --header-bg: rgba(0, 0, 0, 0.88);
+      --green: #22c55e;
+      --red: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      min-height: 100dvh;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    body { display: flex; flex-direction: column; }
+    .hidden { display: none !important; }
+
+    /* ==================== HEADER ==================== */
+    .cs-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 24px;
+      background: var(--header-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cs-brand {
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+      height: 36px;
+    }
+
+    .sl-anim-logo { height: 34px; width: auto; display: block; }
+
+    .cs-header-right { display: flex; align-items: center; gap: 8px; }
+
+    .online-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .online-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16);
+    }
+
+    .btn-outline-sm {
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .icon-btn:hover { background: var(--surface-muted); border-color: var(--border-strong); }
+    .icon-btn.active { background: var(--black); color: var(--on-primary); border-color: var(--black); }
+
+    /* ==================== MAIN ==================== */
+    .cs-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 28px 20px 48px;
+    }
+
+    .lobby-section {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 14px 5px 6px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .hero-pill strong { color: var(--text); }
+
+    .pill-tag {
+      background: var(--black);
+      color: var(--on-primary);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+    }
+
+    .hero-title {
+      font-size: clamp(28px, 6vw, 42px);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.1;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+
+    .hero-sub {
+      font-size: 14.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      max-width: 440px;
+      margin-bottom: 22px;
+    }
+
+    /* Nav Segmented Control */
+    .top-nav-seg {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      margin-bottom: 16px;
+    }
+
+    .nav-seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 8px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-seg-btn.active {
+      background: var(--black);
+      color: var(--on-primary);
+    }
+
+    /* ==================== CARD ==================== */
+    .lobby-card {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      text-align: left;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    [data-theme="dark"] .lobby-card {
+      background: var(--surface);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    .tab-panel { display: none; width: 100%; flex-direction: column; gap: 14px; }
+    .tab-panel.active { display: flex; }
+
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 7px;
+    }
+
+    .field-optional { color: var(--text-muted); font-weight: 400; }
+
+    .segmented-control {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 4px;
+      border-radius: var(--radius-md);
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 8px 6px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--bg);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    [data-theme="dark"] .seg-btn.active {
+      background: var(--black);
+      color: var(--on-primary);
+    }
+
+    /* Subject Pills */
+    .subject-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .subj-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .subj-pill:hover { border-color: var(--border-strong); }
+    .subj-pill.active {
+      background: var(--black);
+      color: var(--on-primary);
+      border-color: var(--black);
+    }
+
+    .subj-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+
+    /* Timer Block */
+    .timer-box {
+      padding: 20px 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    [data-theme="dark"] .timer-box { background: var(--surface-muted); }
+
+    .timer-state-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .timer-running .online-dot {
+      animation: pulse 1.4s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+    }
+
+    .timer-clock {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(40px, 10vw, 54px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      line-height: 1.08;
+    }
+
+    .goal-bar-wrap {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .goal-bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .goal-bar-bg {
+      height: 6px;
+      border-radius: var(--radius-pill);
+      background: var(--border);
+      overflow: hidden;
+    }
+
+    .goal-bar-fill {
+      height: 100%;
+      background: var(--black);
+      border-radius: var(--radius-pill);
+      transition: width 0.3s ease;
+    }
+
+    /* Inputs & Buttons */
+    .text-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .text-input:focus { border-color: var(--black); }
+
+    .btn-row { display: flex; gap: 8px; }
+
+    .btn-primary {
+      flex: 1;
+      padding: 13px 20px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: var(--black);
+      color: var(--on-primary);
+      font-family: var(--font);
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-primary:active { transform: scale(0.985); }
+
+    .btn-secondary {
+      padding: 13px 18px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover { background: var(--surface-muted); }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .stat-tile {
+      padding: 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .stat-lbl { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+    .stat-val { font-size: 21px; font-weight: 800; color: var(--ink); margin-top: 3px; letter-spacing: -0.02em; }
+
+    .chart-bars {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      align-items: end;
+      height: 136px;
+      padding-top: 14px;
+    }
+
+    .bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+
+    .bar-val { font-size: 10px; color: var(--text-muted); font-weight: 600; }
+    .bar-track {
+      width: 100%;
+      max-width: 26px;
+      height: 86px;
+      background: var(--surface-muted);
+      border-radius: 7px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+    .bar-fill { width: 100%; background: var(--black); border-radius: 7px; min-height: 3px; transition: height 0.35s ease; }
+    .bar-day { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+
+    .subj-row { display: flex; flex-direction: column; gap: 5px; margin-top: 10px; }
+    .subj-row-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; }
+    .subj-bar-bg { height: 6px; border-radius: var(--radius-pill); background: var(--surface-muted); overflow: hidden; }
+    .subj-bar-fill { height: 100%; border-radius: var(--radius-pill); }
+
+    /* History */
+    .session-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .session-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .session-title { font-size: 13.5px; font-weight: 600; display: flex; align-items: center; gap: 7px; }
+    .session-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .session-note { font-size: 12px; color: var(--text); opacity: 0.8; margin-top: 3px; }
+    .session-dur { font-size: 13.5px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+
+    .del-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-subtle);
+      cursor: pointer;
+      padding: 4px 6px;
+      font-size: 14px;
+    }
+    .del-btn:hover { color: var(--red); }
+
+    .form-row { display: flex; gap: 8px; }
+
+    @media (max-width: 520px) {
+      .cs-header { padding: 10px 14px; }
+      .sl-anim-logo { height: 28px; }
+      .cs-main { padding: 18px 14px 36px; }
+      .lobby-card { padding: 18px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Minimalist StrangerLink-style Header -->
+  <header class="cs-header">
+    <a href="#" class="cs-brand" aria-label="StudyTrack Home">
+      <svg class="sl-anim-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 260" style="background:transparent;" aria-hidden="true">
+        <defs>
+          <style>
+            .st-outline { stroke: var(--ink); stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; }
+            .st-ring { stroke-dasharray: 520; stroke-dashoffset: 520; animation: stDraw 7.8s cubic-bezier(0.4,0,0.2,1) infinite; fill: transparent; }
+            .st-hand { stroke: var(--ink); stroke-width: 14; stroke-linecap: round; stroke-dasharray: 120; stroke-dashoffset: 120; animation: stHand 7.8s cubic-bezier(0.4,0,0.2,1) infinite; }
+            .st-word {
+              font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif;
+              font-size: 112px; font-weight: 700; letter-spacing: -4px;
+              stroke: var(--ink); stroke-width: 3; stroke-dasharray: 640; stroke-dashoffset: 640;
+              animation: stWord 7.8s cubic-bezier(0.4,0,0.2,1) infinite; animation-delay: 0.25s;
+            }
+            @keyframes stDraw { 0% { stroke-dashoffset: 520; } 22%, 92% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 0; } }
+            @keyframes stHand { 0%, 10% { stroke-dashoffset: 120; } 24%, 92% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 0; } }
+            @keyframes stWord { 0% { stroke-dashoffset: 640; fill: transparent; } 18% { stroke-dashoffset: 0; fill: transparent; } 28%, 92% { stroke-dashoffset: 0; fill: var(--ink); } 100% { stroke-dashoffset: 0; fill: transparent; } }
+          </style>
+        </defs>
+        <g transform="translate(130, 130)">
+          <circle class="st-outline st-ring" cx="0" cy="0" r="76" />
+          <line class="st-hand" x1="0" y1="0" x2="0" y2="-46" />
+          <line class="st-hand" x1="0" y1="0" x2="34" y2="20" />
+        </g>
+        <text x="242" y="170" class="st-outline st-word">StudyTrack</text>
+      </svg>
+    </a>
+
+    <div class="cs-header-right">
+      <button type="button" class="btn-outline-sm hidden" id="install-btn">Install</button>
+      <div class="online-pill" title="Daily study streak">
+        <span class="online-dot"></span>
+        <span><span id="streak-count">0</span>d streak</span>
+      </div>
+      <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle dark mode" title="Toggle Dark/Light Mode">
+        <svg id="theme-icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+        <svg id="theme-icon-sun" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+      </button>
+      <button type="button" class="icon-btn" id="ambient-toggle" aria-label="Toggle ambient focus sound" title="Ambient Rain Sound">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="cs-main">
+    <section class="lobby-section">
+      <div class="hero-pill">
+        <span class="pill-tag">STUDYTRACK</span>
+        <span>powered by <strong>CodeStitcher</strong></span>
+      </div>
+
+      <h1 class="hero-title">Track your study hours.</h1>
+      <p class="hero-sub">
+        Zero distraction focus timer, Pomodoro sessions, and daily analytics. Saved offline on your device.
+      </p>
+
+      <div class="top-nav-seg" role="tablist">
+        <button type="button" class="nav-seg-btn active" data-tab="timer">Timer</button>
+        <button type="button" class="nav-seg-btn" data-tab="stats">Stats</button>
+        <button type="button" class="nav-seg-btn" data-tab="history">History</button>
+        <button type="button" class="nav-seg-btn" data-tab="settings">Settings</button>
+      </div>
+
+      <!-- TAB 1: TIMER -->
+      <div class="lobby-card tab-panel active" id="tab-timer">
+        <div>
+          <label class="field-label">Mode</label>
+          <div class="segmented-control">
+            <button type="button" class="seg-btn active" data-mode="stopwatch">Stopwatch</button>
+            <button type="button" class="seg-btn" data-mode="pomo25">Pomodoro 25m</button>
+            <button type="button" class="seg-btn" data-mode="pomo50">Deep 50m</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label">Subject</label>
+          <div class="subject-pills" id="subject-pills"></div>
+        </div>
+
+        <div class="timer-box" id="timer-card">
+          <div class="timer-state-pill">
+            <span class="online-dot"></span>
+            <span id="timer-status-text">Ready to focus</span>
+          </div>
+          <div class="timer-clock" id="timer-clock">00:00:00</div>
+
+          <div class="goal-bar-wrap">
+            <div class="goal-bar-meta">
+              <span id="today-total-text">Today: 0h 00m</span>
+              <span id="goal-pct-text">0% of 6h goal</span>
+            </div>
+            <div class="goal-bar-bg">
+              <div class="goal-bar-fill" id="goal-bar-fill" style="width:0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label" for="session-note-input">Session note <span class="field-optional">(optional)</span></label>
+          <input type="text" class="text-input" id="session-note-input" placeholder="e.g. Chapter 4, Past papers..." maxlength="100" />
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn-primary" id="start-pause-btn">Start Studying</button>
+          <button type="button" class="btn-secondary hidden" id="save-session-btn">Save</button>
+          <button type="button" class="btn-secondary hidden" id="reset-btn">Reset</button>
+        </div>
+      </div>
+
+      <!-- TAB 2: STATS -->
+      <div class="lobby-card tab-panel" id="tab-stats">
+        <div class="stats-grid">
+          <div class="stat-tile"><div class="stat-lbl">Today</div><div class="stat-val" id="stat-today">0h 00m</div></div>
+          <div class="stat-tile"><div class="stat-lbl">Last 7 Days</div><div class="stat-val" id="stat-week">0h 00m</div></div>
+          <div class="stat-tile"><div class="stat-lbl">All Time</div><div class="stat-val" id="stat-total">0h 00m</div></div>
+          <div class="stat-tile"><div class="stat-lbl">Sessions</div><div class="stat-val" id="stat-count">0</div></div>
+        </div>
+
+        <div>
+          <label class="field-label">Last 7 Days</label>
+          <div class="chart-bars" id="weekly-chart"></div>
+        </div>
+
+        <div>
+          <label class="field-label">Subject Breakdown</label>
+          <div id="subject-breakdown"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: HISTORY -->
+      <div class="lobby-card tab-panel" id="tab-history">
+        <div>
+          <label class="field-label">Add Manual Session</label>
+          <div class="form-row">
+            <select class="text-input" id="manual-subject"></select>
+            <input type="number" class="text-input" id="manual-mins" placeholder="Minutes" min="1" max="720" style="max-width:110px;" />
+          </div>
+          <div class="form-row" style="margin-top:8px;">
+            <input type="text" class="text-input" id="manual-note" placeholder="Optional note..." maxlength="100" />
+            <button type="button" class="btn-primary" id="manual-add-btn" style="flex:0 0 auto;padding:11px 18px;">Add</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label">Recent Sessions</label>
+          <div id="history-list"></div>
+        </div>
+      </div>
+
+      <!-- TAB 4: SETTINGS -->
+      <div class="lobby-card tab-panel" id="tab-settings">
+        <div>
+          <label class="field-label">Daily Study Goal <span id="goal-range-val">6.0h</span></label>
+          <input type="range" id="goal-range" min="1" max="14" step="0.5" style="width:100%;accent-color:var(--black);" />
+        </div>
+
+        <div>
+          <label class="field-label">Manage Subjects</label>
+          <div class="form-row">
+            <input type="text" class="text-input" id="new-subject-name" placeholder="New subject (e.g. Physics)" maxlength="24" />
+            <button type="button" class="btn-primary" id="add-subject-btn" style="flex:0 0 auto;padding:11px 18px;">Add</button>
+          </div>
+          <div class="subject-pills" id="settings-subjects" style="margin-top:10px;"></div>
+        </div>
+
+        <div>
+          <label class="field-label">Backup &amp; Data</label>
+          <div class="btn-row">
+            <button type="button" class="btn-secondary" id="export-btn" style="flex:1;">Export JSON</button>
+            <label class="btn-secondary" style="flex:1;text-align:center;">
+              Import JSON
+              <input type="file" id="import-input" accept="application/json" class="hidden" />
+            </label>
+          </div>
+          <button type="button" class="btn-secondary" id="clear-data-btn" style="width:100%;margin-top:8px;color:var(--red);">Reset All Study Data</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_DATA = 'studytrack_data_v1';
+      const STORAGE_TIMER = 'studytrack_active_timer_v1';
+      const STORAGE_THEME = 'studytrack_theme';
+      const COLORS = ['#111111', '#16a34a', '#2563eb', '#9333ea', '#d97706', '#dc2626'];
+
+      const defaultData = {
+        goalHours: 6,
+        subjects: [
+          { id: 'gen', name: 'General', color: '#16a34a' },
+          { id: 'eng', name: 'Engineering', color: '#2563eb' },
+          { id: 'math', name: 'Math', color: '#9333ea' },
+          { id: 'code', name: 'Coding', color: '#d97706' }
+        ],
+        selectedSubject: 'gen',
+        sessions: []
+      };
+
+      function loadData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_DATA);
+          if (!raw) return structuredClone(defaultData);
+          const p = JSON.parse(raw);
+          return {
+            goalHours: p.goalHours || 6,
+            subjects: Array.isArray(p.subjects) && p.subjects.length ? p.subjects : defaultData.subjects,
+            selectedSubject: p.selectedSubject || 'gen',
+            sessions: Array.isArray(p.sessions) ? p.sessions : []
+          };
+        } catch (e) { return structuredClone(defaultData); }
+      }
+
+      let data = loadData();
+      const saveData = () => localStorage.setItem(STORAGE_DATA, JSON.stringify(data));
+
+      // Theme Toggle (Light / AMOLED Dark)
+      const moonIcon = document.getElementById('theme-icon-moon');
+      const sunIcon = document.getElementById('theme-icon-sun');
+      function applyTheme(t) {
+        const isDark = t === 'dark';
+        if (isDark) document.documentElement.setAttribute('data-theme', 'dark');
+        else document.documentElement.removeAttribute('data-theme');
+        localStorage.setItem(STORAGE_THEME, t);
+        moonIcon.classList.toggle('hidden', isDark);
+        sunIcon.classList.toggle('hidden', !isDark);
+        document.getElementById('meta-theme-color').setAttribute('content', isDark ? '#000000' : '#FFFFFF');
+      }
+      applyTheme(localStorage.getItem(STORAGE_THEME) || 'light');
+      document.getElementById('theme-toggle').addEventListener('click', () => {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        applyTheme(isDark ? 'light' : 'dark');
+      });
+
+      // PWA Install
+      let deferredPrompt = null;
+      const installBtn = document.getElementById('install-btn');
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      if (!isStandalone) {
+        installBtn.classList.remove('hidden');
+      }
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        installBtn.classList.remove('hidden');
+      });
+      installBtn.addEventListener('click', async () => {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          const { outcome } = await deferredPrompt.userChoice;
+          deferredPrompt = null;
+          if (outcome === 'accepted') installBtn.classList.add('hidden');
+        } else {
+          alert('To install StudyTrack as a separate app:\n\n• Android Chrome: Tap Menu (⋮) → Add to Home screen / Install app\n• Windows Edge/Chrome: Click Menu (⋯ / ⋮) → Apps → Install this site as an app');
+        }
+      });
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+
+      // Ambient Rain Sound (Offline Web Audio)
+      let audioCtx = null, noiseNode = null, isAmbientOn = false;
+      const ambientBtn = document.getElementById('ambient-toggle');
+      function playChime() {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(660, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.25);
+          gain.gain.setValueAtTime(0.18, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.9);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(); osc.stop(ctx.currentTime + 0.9);
+          if (navigator.vibrate) navigator.vibrate([150, 80, 150]);
+        } catch (e) {}
+      }
+      ambientBtn.addEventListener('click', () => {
+        if (!isAmbientOn) {
+          try {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const bufSize = audioCtx.sampleRate * 2, buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate), out = buf.getChannelData(0);
+            let last = 0;
+            for (let i = 0; i < bufSize; i++) { const w = Math.random() * 2 - 1; out[i] = (last + 0.02 * w) / 1.02; last = out[i]; out[i] *= 2.8; }
+            noiseNode = audioCtx.createBufferSource(); noiseNode.buffer = buf; noiseNode.loop = true;
+            const filter = audioCtx.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = 520;
+            const gain = audioCtx.createGain(); gain.gain.value = 0.22;
+            noiseNode.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+            noiseNode.start(); isAmbientOn = true; ambientBtn.classList.add('active');
+          } catch (e) {}
+        } else {
+          try { if (noiseNode) noiseNode.stop(); if (audioCtx) audioCtx.close(); } catch (e) {}
+          isAmbientOn = false; ambientBtn.classList.remove('active');
+        }
+      });
+
+      // Timer State
+      let timerState = (() => {
+        try { const r = localStorage.getItem(STORAGE_TIMER); if (r) return JSON.parse(r); } catch (e) {}
+        return { mode: 'stopwatch', running: false, startedAt: null, accumulatedMs: 0 };
+      })();
+      const saveTimer = () => localStorage.setItem(STORAGE_TIMER, JSON.stringify(timerState));
+      const getTargetMs = () => timerState.mode === 'pomo25' ? 1500000 : timerState.mode === 'pomo50' ? 3000000 : 0;
+      const getElapsedMs = () => Math.max(0, (timerState.accumulatedMs || 0) + (timerState.running && timerState.startedAt ? Date.now() - timerState.startedAt : 0));
+      const fmtClock = (ms) => {
+        const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+        return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+      };
+      const fmtHM = (sec) => `${Math.floor(sec / 3600)}h ${String(Math.floor((sec % 3600) / 60)).padStart(2,'0')}m`;
+      const dayKey = (ts) => { const d = new Date(ts); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+
+      function renderTimerUI() {
+        const elapsed = getElapsedMs(), target = getTargetMs();
+        const clockEl = document.getElementById('timer-clock');
+        const cardEl = document.getElementById('timer-card');
+        const statusEl = document.getElementById('timer-status-text');
+        const startBtn = document.getElementById('start-pause-btn');
+        const saveBtn = document.getElementById('save-session-btn');
+        const resetBtn = document.getElementById('reset-btn');
+
+        document.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === timerState.mode));
+
+        if (target > 0) {
+          const rem = Math.max(0, target - elapsed);
+          clockEl.textContent = fmtClock(rem);
+          if (timerState.running && rem === 0) {
+            timerState.running = false; timerState.accumulatedMs = target; timerState.startedAt = null;
+            saveTimer(); playChime(); commitSession(Math.round(target / 1000)); return;
+          }
+        } else {
+          clockEl.textContent = fmtClock(elapsed);
+        }
+
+        cardEl.classList.toggle('timer-running', timerState.running);
+        if (timerState.running) {
+          statusEl.textContent = 'Studying now'; startBtn.textContent = 'Pause';
+          saveBtn.classList.remove('hidden'); resetBtn.classList.remove('hidden');
+        } else if (elapsed > 0) {
+          statusEl.textContent = 'Paused'; startBtn.textContent = 'Resume';
+          saveBtn.classList.remove('hidden'); resetBtn.classList.remove('hidden');
+        } else {
+          statusEl.textContent = 'Ready to focus'; startBtn.textContent = 'Start Studying';
+          saveBtn.classList.add('hidden'); resetBtn.classList.add('hidden');
+        }
+      }
+
+      function commitSession(overrideSec) {
+        const sec = overrideSec || Math.floor(getElapsedMs() / 1000);
+        if (sec < 5) return alert('Study for at least 5 seconds to save.');
+        data.sessions.unshift({
+          id: 's_' + Date.now(), subjectId: data.selectedSubject, durationSec: sec,
+          endTime: Date.now(), note: document.getElementById('session-note-input').value.trim()
+        });
+        saveData();
+        document.getElementById('session-note-input').value = '';
+        timerState = { mode: timerState.mode, running: false, startedAt: null, accumulatedMs: 0 };
+        saveTimer(); renderAll();
+      }
+
+      document.querySelectorAll('.seg-btn').forEach(b => b.addEventListener('click', () => {
+        if (getElapsedMs() > 0 && !confirm('Switch mode and reset current timer?')) return;
+        timerState = { mode: b.dataset.mode, running: false, startedAt: null, accumulatedMs: 0 };
+        saveTimer(); renderTimerUI();
+      }));
+
+      document.getElementById('start-pause-btn').addEventListener('click', () => {
+        if (timerState.running) { timerState.accumulatedMs = getElapsedMs(); timerState.running = false; timerState.startedAt = null; }
+        else { timerState.startedAt = Date.now(); timerState.running = true; }
+        saveTimer(); renderTimerUI();
+      });
+      document.getElementById('save-session-btn').addEventListener('click', () => commitSession());
+      document.getElementById('reset-btn').addEventListener('click', () => {
+        if (!confirm('Discard current timer?')) return;
+        timerState = { mode: timerState.mode, running: false, startedAt: null, accumulatedMs: 0 };
+        saveTimer(); renderTimerUI();
+      });
+      setInterval(() => { if (timerState.running) renderTimerUI(); }, 500);
+
+      function renderSubjects() {
+        const pills = document.getElementById('subject-pills'), manSel = document.getElementById('manual-subject'), setWrap = document.getElementById('settings-subjects');
+        if (!data.subjects.some(s => s.id === data.selectedSubject)) data.selectedSubject = data.subjects[0].id;
+        pills.innerHTML = ''; manSel.innerHTML = ''; setWrap.innerHTML = '';
+        data.subjects.forEach(s => {
+          const p = document.createElement('button');
+          p.type = 'button'; p.className = 'subj-pill' + (s.id === data.selectedSubject ? ' active' : '');
+          p.innerHTML = `<span class="subj-dot" style="background:${s.color}"></span><span>${s.name}</span>`;
+          p.addEventListener('click', () => { data.selectedSubject = s.id; saveData(); renderSubjects(); });
+          pills.appendChild(p);
+
+          const opt = document.createElement('option'); opt.value = s.id; opt.textContent = s.name; manSel.appendChild(opt);
+
+          const tag = document.createElement('div'); tag.className = 'subj-pill';
+          tag.innerHTML = `<span class="subj-dot" style="background:${s.color}"></span><span>${s.name}</span>` +
+            (data.subjects.length > 1 ? ` <button type="button" class="del-btn" data-del-subj="${s.id}" style="padding:0 2px;">✕</button>` : '');
+          setWrap.appendChild(tag);
+        });
+        setWrap.querySelectorAll('[data-del-subj]').forEach(b => b.addEventListener('click', () => {
+          data.subjects = data.subjects.filter(x => x.id !== b.dataset.delSubj); saveData(); renderAll();
+        }));
+      }
+
+      function calcStreak() {
+        const days = new Set(data.sessions.map(s => dayKey(s.endTime)));
+        let streak = 0; const d = new Date();
+        if (!days.has(dayKey(d.getTime()))) d.setDate(d.getDate() - 1);
+        while (days.has(dayKey(d.getTime()))) { streak++; d.setDate(d.getDate() - 1); }
+        return streak;
+      }
+
+      function renderStats() {
+        const todayK = dayKey(Date.now());
+        let todaySec = 0, weekSec = 0, totalSec = 0;
+        const weekStart = new Date(Date.now() - 6 * 86400000).setHours(0, 0, 0, 0);
+        const dayMap = {}, subjMap = {};
+        data.sessions.forEach(s => {
+          totalSec += s.durationSec;
+          const k = dayKey(s.endTime); dayMap[k] = (dayMap[k] || 0) + s.durationSec;
+          if (k === todayK) todaySec += s.durationSec;
+          if (s.endTime >= weekStart) weekSec += s.durationSec;
+          subjMap[s.subjectId] = (subjMap[s.subjectId] || 0) + s.durationSec;
+        });
+
+        const goalSec = data.goalHours * 3600;
+        const pct = Math.min(100, Math.round((todaySec / goalSec) * 100));
+        document.getElementById('today-total-text').textContent = `Today: ${fmtHM(todaySec)}`;
+        document.getElementById('goal-pct-text').textContent = `${pct}% of ${data.goalHours}h goal`;
+        document.getElementById('goal-bar-fill').style.width = pct + '%';
+        document.getElementById('streak-count').textContent = calcStreak();
+
+        document.getElementById('stat-today').textContent = fmtHM(todaySec);
+        document.getElementById('stat-week').textContent = fmtHM(weekSec);
+        document.getElementById('stat-total').textContent = fmtHM(totalSec);
+        document.getElementById('stat-count').textContent = data.sessions.length;
+
+        const chart = document.getElementById('weekly-chart'); chart.innerHTML = '';
+        let maxSec = Math.max(3600, goalSec);
+        const days = [];
+        for (let i = 6; i >= 0; i--) {
+          const dt = new Date(Date.now() - i * 86400000), sec = dayMap[dayKey(dt.getTime())] || 0;
+          if (sec > maxSec) maxSec = sec;
+          days.push({ label: dt.toLocaleDateString(undefined, { weekday: 'short' }), sec });
+        }
+        days.forEach(item => {
+          const col = document.createElement('div'); col.className = 'bar-col';
+          col.innerHTML = `<div class="bar-val">${item.sec > 0 ? (item.sec/3600).toFixed(1)+'h' : ''}</div><div class="bar-track"><div class="bar-fill" style="height:${Math.round((item.sec/maxSec)*100)}%"></div></div><div class="bar-day">${item.label}</div>`;
+          chart.appendChild(col);
+        });
+
+        const sb = document.getElementById('subject-breakdown'); sb.innerHTML = '';
+        if (!totalSec) sb.innerHTML = '<div style="font-size:13px;color:var(--text-muted);">No sessions yet.</div>';
+        else data.subjects.forEach(s => {
+          const sec = subjMap[s.id] || 0; if (!sec) return;
+          const p = Math.round((sec / totalSec) * 100);
+          const row = document.createElement('div'); row.className = 'subj-row';
+          row.innerHTML = `<div class="subj-row-top"><span>${s.name}</span><span>${fmtHM(sec)} (${p}%)</span></div><div class="subj-bar-bg"><div class="subj-bar-fill" style="width:${p}%;background:${s.color}"></div></div>`;
+          sb.appendChild(row);
+        });
+      }
+
+      function renderHistory() {
+        const list = document.getElementById('history-list'); list.innerHTML = '';
+        if (!data.sessions.length) { list.innerHTML = '<div style="font-size:13px;color:var(--text-muted);">No sessions recorded yet.</div>'; return; }
+        data.sessions.slice(0, 50).forEach(s => {
+          const subj = data.subjects.find(x => x.id === s.subjectId) || { name: 'General', color: '#16a34a' };
+          const dt = new Date(s.endTime).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+          const item = document.createElement('div'); item.className = 'session-item';
+          item.innerHTML = `
+            <div>
+              <div class="session-title"><span class="subj-dot" style="background:${subj.color}"></span><span>${subj.name}</span></div>
+              <div class="session-meta">${dt}</div>
+              ${s.note ? `<div class="session-note">${s.note.replace(/</g, '&lt;')}</div>` : ''}
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="session-dur">${fmtHM(s.durationSec)}</span>
+              <button type="button" class="del-btn" data-del-sess="${s.id}" title="Delete">✕</button>
+            </div>`;
+          list.appendChild(item);
+        });
+        list.querySelectorAll('[data-del-sess]').forEach(b => b.addEventListener('click', () => {
+          if (!confirm('Delete this session?')) return;
+          data.sessions = data.sessions.filter(x => x.id !== b.dataset.delSess); saveData(); renderAll();
+        }));
+      }
+
+      document.getElementById('manual-add-btn').addEventListener('click', () => {
+        const mins = parseInt(document.getElementById('manual-mins').value, 10);
+        if (!mins || mins < 1) return alert('Enter valid minutes.');
+        data.sessions.unshift({
+          id: 's_' + Date.now(), subjectId: document.getElementById('manual-subject').value,
+          durationSec: mins * 60, endTime: Date.now(), note: document.getElementById('manual-note').value.trim()
+        });
+        document.getElementById('manual-mins').value = ''; document.getElementById('manual-note').value = '';
+        saveData(); renderAll();
+      });
+
+      const goalRange = document.getElementById('goal-range');
+      goalRange.value = data.goalHours;
+      document.getElementById('goal-range-val').textContent = data.goalHours.toFixed(1) + 'h';
+      goalRange.addEventListener('input', () => {
+        data.goalHours = parseFloat(goalRange.value);
+        document.getElementById('goal-range-val').textContent = data.goalHours.toFixed(1) + 'h';
+        saveData(); renderStats();
+      });
+
+      document.getElementById('add-subject-btn').addEventListener('click', () => {
+        const name = document.getElementById('new-subject-name').value.trim();
+        if (!name) return;
+        data.subjects.push({ id: 'sub_' + Date.now(), name, color: COLORS[data.subjects.length % COLORS.length] });
+        document.getElementById('new-subject-name').value = ''; saveData(); renderAll();
+      });
+
+      document.getElementById('export-btn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `studytrack-${dayKey(Date.now())}.json`; a.click();
+      });
+      document.getElementById('import-input').addEventListener('change', (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = () => { try { const imp = JSON.parse(r.result); if (Array.isArray(imp.sessions)) { data = imp; saveData(); renderAll(); alert('Backup restored!'); } } catch { alert('Invalid file.'); } };
+        r.readAsText(f);
+      });
+      document.getElementById('clear-data-btn').addEventListener('click', () => {
+        if (!confirm('Delete all study logs?')) return;
+        data = structuredClone(defaultData); saveData(); renderAll();
+      });
+
+      document.querySelectorAll('.nav-seg-btn').forEach(b => b.addEventListener('click', () => {
+        document.querySelectorAll('.nav-seg-btn').forEach(x => x.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        b.classList.add('active');
+        document.getElementById('tab-' + b.dataset.tab).classList.add('active');
+      }));
+
+      function renderAll() { renderTimerUI(); renderSubjects(); renderStats(); renderHistory(); }
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
